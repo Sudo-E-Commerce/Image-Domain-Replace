@@ -138,10 +138,10 @@ class ImageDomainState
             $threshold = (int) config('image-domain-replace.breaker.threshold', 3);
             $cooldown = (int) config('image-domain-replace.breaker.cooldown', 300);
 
-            Cache::add(static::KEY_FAILS, 0, $window);
+            Cache::add(static::KEY_FAILS, 0, static::ttl($window));
             $fails = (int) Cache::increment(static::KEY_FAILS);
             if ($fails >= $threshold && !Cache::has(static::KEY_DOWN)) {
-                Cache::put(static::KEY_DOWN, date('c'), $cooldown);
+                Cache::put(static::KEY_DOWN, date('c'), static::ttl($cooldown));
                 Log::warning('[ImageDomainReplace] S3 lỗi liên tiếp, ngắt gọi S3 ' . $cooldown . 's', ['context' => $context]);
             }
         } catch (\Exception $e) {
@@ -178,5 +178,14 @@ class ImageDomainState
             static::reportS3Failure($context . ': ' . $e->getMessage());
             return $default;
         }
+    }
+
+    /**
+     * TTL dạng DateTime: Laravel < 5.8 hiểu số nguyên là PHÚT, >= 5.8 là GIÂY.
+     * Truyền thời điểm hết hạn thì mọi phiên bản đều hiểu đúng.
+     */
+    protected static function ttl(int $seconds)
+    {
+        return (new \DateTime())->modify('+' . max(1, $seconds) . ' seconds');
     }
 }
