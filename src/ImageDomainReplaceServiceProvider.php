@@ -136,7 +136,13 @@ class ImageDomainReplaceServiceProvider extends ServiceProvider
             // Disk đã được tạo trước đó thì phải tạo lại để nhận cấu hình mới
             if ($changed && $this->app->resolved('filesystem')) {
                 try {
-                    $this->app['filesystem']->forgetDisk($disk);
+                    $fs = $this->app['filesystem'];
+                    if (method_exists($fs, 'forgetDisk')) {
+                        $fs->forgetDisk($disk);
+                    } else {
+                        // Laravel 5.4/5.5 chưa có forgetDisk()
+                        (function ($name) { unset($this->disks[$name]); })->call($fs, $disk);
+                    }
                 } catch (\Throwable $e) {
                 }
             }

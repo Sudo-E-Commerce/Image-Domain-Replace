@@ -121,7 +121,7 @@ class StorageNotificationMiddleware
             $this->syncStorageFromCloud();
             
             // Lưu cache để không chạy lại trong ngày
-            \Cache::put($cacheKey, $today, 86400); // Cache 24h
+            \Cache::put($cacheKey, $today, (new \DateTime())->modify('+1 day')); // Cache 24h (DateTime: đúng cho mọi bản Laravel)
             
         } catch (\Exception $e) {
             \Log::error('Auto sync storage failed: ' . $e->getMessage());

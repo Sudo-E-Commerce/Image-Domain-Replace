@@ -248,7 +248,7 @@ class SimpleStorageService
             ];
             
             // Cache kết quả trong 1 ngày
-            Cache::put($cacheKey, $response, $cacheDuration);
+            Cache::put($cacheKey, $response, (new \DateTime())->modify('+' . $cacheDuration . ' seconds'));
             
             return $response;
             
