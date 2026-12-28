@@ -27,5 +27,5 @@ return [
     'backup_replace_hosts' => env('IMAGE_BACKUP_REPLACE_HOSTS', ''),
     // Thời gian (giây) mỗi worker nhớ trạng thái trước khi đọc lại file
     'state_memo_seconds' => env('IMAGE_STATE_MEMO_SECONDS', 15),
-    'asset_version' => '4.2.0',
+    'asset_version' => '4.2.1',
 ];

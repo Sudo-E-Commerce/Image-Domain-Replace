@@ -23,14 +23,14 @@ Route::prefix('marketplace-api')->name('api.license.')->group(function () {
     // API get license status với token authentication
     // sudo.vn bật/tắt domain ảnh dự phòng (cùng token với update-license)
     Route::post('/switch-image-domain', 'Sudo\\ImageDomainReplace\\Http\\Controllers\\ImageDomainController@update')
-        ->middleware(['throttle:license-update'])
+        ->middleware(['throttle:10,60'])
         ->name('image-domain.switch');
     Route::get('/image-domain-status', 'Sudo\\ImageDomainReplace\\Http\\Controllers\\ImageDomainController@show')
-        ->middleware(['throttle:license-info'])
+        ->middleware(['throttle:60,1'])
         ->name('image-domain.status');
 
 Route::get('/status', [LicenseController::class, 'getLicenseStatus'])
-        ->middleware(['throttle:license-info'])
+        ->middleware(['throttle:60,1'])
         ->name('status');
     
 });
